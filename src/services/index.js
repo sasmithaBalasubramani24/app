@@ -1,4 +1,9 @@
 export {
+  getHintProgressLabel,
+  getHintsForProblem,
+  revealNextHint,
+} from './hintService';
+export {
   analyzeMathFeatures,
   normalizeMathExpression,
   recognizeMathFromImage,

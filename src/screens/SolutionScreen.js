@@ -9,7 +9,12 @@ import {
 } from 'react-native';
 import { AppButton, AppCard, AppHeader, AppLoader } from '../components';
 import { DIFFICULTY_LEVELS, SAMPLE_PROBLEMS } from '../data';
-import { solveMathProblem } from '../services';
+import {
+  getHintProgressLabel,
+  getHintsForProblem,
+  revealNextHint,
+  solveMathProblem,
+} from '../services';
 import { colors, fonts, radii, spacing } from '../theme/theme';
 
 function getDifficultyBadgeColors(difficulty) {
@@ -39,6 +44,7 @@ export default function SolutionScreen({ navigation, route }) {
   const [isLoading, setIsLoading] = useState(!solvedData);
   const [errorMessage, setErrorMessage] = useState('');
   const [revealedHintsCount, setRevealedHintsCount] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
 
   const loadSolution = useCallback(async () => {
     setErrorMessage('');
@@ -81,9 +87,15 @@ export default function SolutionScreen({ navigation, route }) {
   };
 
   const activeProblem = solvedData || initialProblem;
-  const hints = activeProblem?.hints || [];
+  const hints = getHintsForProblem(activeProblem);
   const steps = activeProblem?.solutionSteps || [];
   const difficultyColors = getDifficultyBadgeColors(activeProblem?.difficulty);
+  const hasMoreHints = revealedHintsCount < hints.length;
+
+  const handleRevealNextHint = () => {
+    const nextState = revealNextHint(hints, revealedHintsCount);
+    setRevealedHintsCount(nextState.revealedCount);
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -146,25 +158,26 @@ export default function SolutionScreen({ navigation, route }) {
           {hints.length > 0 ? (
             <AppCard
               variant="tintedPrimary"
-              title="Need a Hint?"
-              badge={`${revealedHintsCount}/${hints.length}`}
+              title="Progressive Hints"
+              subtitle="Reveal one clue at a time before checking the answer"
+              badge={getHintProgressLabel(revealedHintsCount, hints.length)}
               style={styles.hintsCard}
             >
               {hints.slice(0, revealedHintsCount).map((hint, idx) => (
                 <View key={idx} style={styles.hintRow}>
-                  <Text style={styles.hintBullet}>•</Text>
+                  <Text style={styles.hintBullet}>Clue {idx + 1}:</Text>
                   <Text style={styles.hintText}>{hint}</Text>
                 </View>
               ))}
 
-              {revealedHintsCount < hints.length ? (
+              {hasMoreHints ? (
                 <AppButton
                   title={
-                    revealedHintsCount === 0 ? 'Show First Hint' : 'Show Next Hint'
+                    revealedHintsCount === 0 ? 'Reveal Clue 1' : 'Reveal Next Clue'
                   }
                   variant="ghost"
                   size="sm"
-                  onPress={() => setRevealedHintsCount((prev) => prev + 1)}
+                  onPress={handleRevealNextHint}
                   style={styles.hintButton}
                 />
               ) : null}
@@ -206,16 +219,25 @@ export default function SolutionScreen({ navigation, route }) {
           <AppCard
             variant="tintedMint"
             title="Final Answer"
-            badge="Solved"
+            badge={showAnswer ? 'Solved' : 'Hidden'}
             badgeColor={colors.mint}
             badgeBg={colors.surface}
             style={styles.finalAnswerCard}
           >
-            <View style={styles.finalAnswerBox}>
-              <Text style={styles.finalAnswerText}>
-                {activeProblem?.finalAnswer}
-              </Text>
-            </View>
+            {showAnswer ? (
+              <View style={styles.finalAnswerBox}>
+                <Text style={styles.finalAnswerText}>
+                  {activeProblem?.finalAnswer}
+                </Text>
+              </View>
+            ) : (
+              <AppButton
+                title="Reveal Final Answer"
+                variant="secondary"
+                size="md"
+                onPress={() => setShowAnswer(true)}
+              />
+            )}
           </AppCard>
 
           {/* Footer Navigation */}
