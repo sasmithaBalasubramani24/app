@@ -11,8 +11,7 @@ import {
 } from 'react-native';
 import { AppButton, AppCard, AppHeader, AppInput } from '../components';
 import { colors, fonts, radii, spacing } from '../theme/theme';
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { validateRegisterForm } from '../utils/validation';
 
 /**
  * Student-friendly MathLens Registration Screen with name, email, password,
@@ -56,36 +55,14 @@ export default function RegisterScreen({
   };
 
   const validate = () => {
-    const nextErrors = {};
-    const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
-
-    if (!trimmedName) {
-      nextErrors.name = 'Name is required';
-    } else if (trimmedName.length < 2) {
-      nextErrors.name = 'Name must be at least 2 characters';
-    }
-
-    if (!trimmedEmail) {
-      nextErrors.email = 'Email is required';
-    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      nextErrors.email = 'Please enter a valid email address';
-    }
-
-    if (!password) {
-      nextErrors.password = 'Password is required';
-    } else if (password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters';
-    }
-
-    if (!confirmPassword) {
-      nextErrors.confirmPassword = 'Please confirm your password';
-    } else if (confirmPassword !== password) {
-      nextErrors.confirmPassword = 'Passwords do not match';
-    }
-
+    const { isValid, errors: nextErrors } = validateRegisterForm({
+      name,
+      email,
+      password,
+      confirmPassword,
+    });
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    return isValid;
   };
 
   const handleSubmit = async () => {

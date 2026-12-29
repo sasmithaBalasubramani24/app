@@ -11,8 +11,7 @@ import {
 } from 'react-native';
 import { AppButton, AppCard, AppHeader, AppInput } from '../components';
 import { colors, fonts, radii, spacing } from '../theme/theme';
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { validateLoginForm } from '../utils/validation';
 
 /**
  * Student-friendly MathLens Login Screen with email/password validation,
@@ -47,23 +46,12 @@ export default function LoginScreen({
   };
 
   const validate = () => {
-    const nextErrors = {};
-    const trimmedEmail = email.trim();
-
-    if (!trimmedEmail) {
-      nextErrors.email = 'Email is required';
-    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      nextErrors.email = 'Please enter a valid email address';
-    }
-
-    if (!password) {
-      nextErrors.password = 'Password is required';
-    } else if (password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters';
-    }
-
+    const { isValid, errors: nextErrors } = validateLoginForm({
+      email,
+      password,
+    });
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    return isValid;
   };
 
   const handleEmailChange = (text) => {
