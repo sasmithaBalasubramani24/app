@@ -8,6 +8,7 @@ import {
   DashboardScreen,
   LoginScreen,
   RegisterScreen,
+  ScanProblemScreen,
   WelcomeScreen,
 } from '../screens';
 
@@ -33,18 +34,21 @@ export default function AppNavigator() {
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {user ? (
-            <Stack.Screen name="Dashboard">
-              {(props) => (
-                <DashboardScreen
-                  {...props}
-                  route={{
-                    ...props.route,
-                    params: { ...props.route?.params, userName: user.name },
-                  }}
-                  onLogout={logout}
-                />
-              )}
-            </Stack.Screen>
+            <>
+              <Stack.Screen name="Dashboard">
+                {(props) => (
+                  <DashboardScreen
+                    {...props}
+                    route={{
+                      ...props.route,
+                      params: { ...props.route?.params, userName: user.name },
+                    }}
+                    onLogout={logout}
+                  />
+                )}
+              </Stack.Screen>
+              <Stack.Screen name="ScanProblems" component={ScanProblemScreen} />
+            </>
           ) : (
             <>
               <Stack.Screen name="Welcome" component={WelcomeScreen} />
