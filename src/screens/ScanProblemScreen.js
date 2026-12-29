@@ -12,19 +12,26 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { AppButton, AppCard, AppHeader, AppLoader } from '../components';
+import { SAMPLE_PROBLEMS } from '../data';
 import { colors, fonts, radii, shadows, spacing } from '../theme/theme';
 
 /**
  * MathLens Scan Problem Screen using expo-camera and expo-image-picker
- * to capture handwritten or printed math questions with full permission handling.
+ * with image preview (Retake, Gallery, Recognise), loading, and error handling.
  */
-export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
+export default function ScanProblemScreen({
+  navigation,
+  onProblemCaptured,
+  onRecogniseProblem,
+}) {
   const cameraRef = useRef(null);
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [facing, setFacing] = useState('back');
   const [flashEnabled, setFlashEnabled] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [isRecognising, setIsRecognising] = useState(false);
+  const [imageLoadError, setImageLoadError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleBack = () => {
@@ -37,6 +44,7 @@ export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
     if (!cameraRef.current || isCapturing) return;
 
     setErrorMessage('');
+    setImageLoadError(false);
     setIsCapturing(true);
     try {
       const photo = await cameraRef.current.takePictureAsync({
@@ -49,6 +57,8 @@ export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
           height: photo.height,
           source: 'camera',
         });
+      } else {
+        setErrorMessage('No image was returned from the camera. Please try again.');
       }
     } catch {
       setErrorMessage('Could not capture photo. Please try again.');
@@ -58,6 +68,8 @@ export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
   };
 
   const handlePickFromGallery = async () => {
+    if (isRecognising) return;
+
     setErrorMessage('');
     try {
       const mediaPermission =
@@ -80,6 +92,7 @@ export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
 
       if (!result.canceled && result.assets?.length > 0) {
         const asset = result.assets[0];
+        setImageLoadError(false);
         setCapturedImage({
           uri: asset.uri,
           width: asset.width,
@@ -92,10 +105,47 @@ export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
     }
   };
 
-  const handleUseImage = () => {
-    if (!capturedImage) return;
-    if (onProblemCaptured) {
-      onProblemCaptured(capturedImage);
+  const handleRetake = () => {
+    if (isRecognising) return;
+    setErrorMessage('');
+    setImageLoadError(false);
+    setCapturedImage(null);
+  };
+
+  const handleRecognise = async () => {
+    if (!capturedImage || isRecognising) return;
+    if (imageLoadError) {
+      setErrorMessage('This image could not be loaded. Please retake or pick another.');
+      return;
+    }
+
+    setErrorMessage('');
+    setIsRecognising(true);
+    try {
+      if (onRecogniseProblem) {
+        await onRecogniseProblem(capturedImage);
+      } else if (onProblemCaptured) {
+        await onProblemCaptured(capturedImage);
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        const fallbackProblem = SAMPLE_PROBLEMS[0];
+        if (navigation?.navigate) {
+          try {
+            navigation.navigate('Solution', {
+              problem: fallbackProblem,
+              capturedImage,
+            });
+          } catch {
+            // Solution screen not registered yet
+          }
+        }
+      }
+    } catch (err) {
+      setErrorMessage(
+        err?.message || 'Failed to recognise the math problem. Please try again.'
+      );
+    } finally {
+      setIsRecognising(false);
     }
   };
 
@@ -152,37 +202,70 @@ export default function ScanProblemScreen({ navigation, onProblemCaptured }) {
     >
       <AppCard
         variant="elevated"
-        title="Captured Question"
+        title="Image Preview"
         subtitle={
           capturedImage.source === 'camera'
-            ? 'Taken with camera'
+            ? 'Captured with camera'
             : 'Selected from gallery'
         }
-        badge="Ready"
-        badgeColor={colors.mint}
-        badgeBg={colors.mintLight}
+        badge={isRecognising ? 'Scanning...' : 'Ready'}
+        badgeColor={isRecognising ? colors.primary : colors.mint}
+        badgeBg={isRecognising ? colors.primaryLight : colors.mintLight}
       >
         <View style={styles.previewImageWrapper}>
-          <Image
-            source={{ uri: capturedImage.uri }}
-            style={styles.previewImage}
-            resizeMode="contain"
-          />
+          {imageLoadError ? (
+            <View style={styles.imageErrorBox}>
+              <Text style={styles.imageErrorText}>
+                Unable to display this image.
+              </Text>
+            </View>
+          ) : (
+            <Image
+              source={{ uri: capturedImage.uri }}
+              style={styles.previewImage}
+              resizeMode="contain"
+              onError={() => setImageLoadError(true)}
+            />
+          )}
+
+          {isRecognising ? (
+            <View style={styles.recognisingOverlay}>
+              <AppLoader
+                variant="card"
+                message="Recognising math problem..."
+              />
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.previewActions}>
           <AppButton
-            title="Solve Step by Step"
+            title="Recognise"
             variant="primary"
             size="lg"
-            onPress={handleUseImage}
+            loading={isRecognising}
+            disabled={imageLoadError}
+            onPress={handleRecognise}
           />
-          <AppButton
-            title="Retake / Pick Another"
-            variant="outline"
-            size="md"
-            onPress={() => setCapturedImage(null)}
-          />
+
+          <View style={styles.secondaryPreviewRow}>
+            <AppButton
+              title="Retake"
+              variant="outline"
+              size="md"
+              disabled={isRecognising}
+              onPress={handleRetake}
+              style={styles.secondaryPreviewButton}
+            />
+            <AppButton
+              title="Gallery"
+              variant="ghost"
+              size="md"
+              disabled={isRecognising}
+              onPress={handlePickFromGallery}
+              style={styles.secondaryPreviewButton}
+            />
+          </View>
         </View>
       </AppCard>
     </ScrollView>
@@ -376,12 +459,38 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.surfaceAlt,
     marginBottom: spacing.md,
+    position: 'relative',
   },
   previewImage: {
     width: '100%',
     height: '100%',
   },
+  imageErrorBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.md,
+  },
+  imageErrorText: {
+    ...fonts.presets.subtitle,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  recognisingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(30, 41, 59, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.md,
+  },
   previewActions: {
     gap: spacing.sm,
+  },
+  secondaryPreviewRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  secondaryPreviewButton: {
+    flex: 1,
   },
 });
