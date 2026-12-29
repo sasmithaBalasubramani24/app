@@ -12,6 +12,9 @@ import { DIFFICULTY_LEVELS, SAMPLE_PROBLEMS } from '../data';
 import {
   getHintProgressLabel,
   getHintsForProblem,
+  getProgressStats,
+  recordAnswerRevealed,
+  recordHintUsed,
   revealNextHint,
   solveMathProblem,
 } from '../services';
@@ -45,6 +48,7 @@ export default function SolutionScreen({ navigation, route }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [revealedHintsCount, setRevealedHintsCount] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
+  const [stats, setStats] = useState({ hintsUsed: 0, answersRevealed: 0 });
 
   const loadSolution = useCallback(async () => {
     setErrorMessage('');
@@ -80,6 +84,10 @@ export default function SolutionScreen({ navigation, route }) {
     }
   }, [solvedData, loadSolution]);
 
+  useEffect(() => {
+    getProgressStats().then(setStats).catch(() => {});
+  }, []);
+
   const handleBack = () => {
     if (navigation?.goBack) {
       navigation.goBack();
@@ -92,9 +100,31 @@ export default function SolutionScreen({ navigation, route }) {
   const difficultyColors = getDifficultyBadgeColors(activeProblem?.difficulty);
   const hasMoreHints = revealedHintsCount < hints.length;
 
-  const handleRevealNextHint = () => {
+  const handleRevealNextHint = async () => {
     const nextState = revealNextHint(hints, revealedHintsCount);
-    setRevealedHintsCount(nextState.revealedCount);
+    if (nextState.revealedCount > revealedHintsCount) {
+      setRevealedHintsCount(nextState.revealedCount);
+      try {
+        const updated = await recordHintUsed();
+        setStats(updated);
+      } catch {
+        // Non-blocking stats update
+      }
+    }
+  };
+
+  const handleRevealAnswer = async () => {
+    if (showAnswer) return;
+    setShowAnswer(true);
+    try {
+      const updated = await recordAnswerRevealed(
+        activeProblem,
+        revealedHintsCount
+      );
+      setStats(updated);
+    } catch {
+      // Non-blocking stats update
+    }
   };
 
   return (
@@ -215,28 +245,65 @@ export default function SolutionScreen({ navigation, route }) {
             })}
           </View>
 
-          {/* Highlighted Final Answer */}
+          {/* Highlighted Final Answer & Complete Explanation */}
           <AppCard
             variant="tintedMint"
             title="Final Answer"
-            badge={showAnswer ? 'Solved' : 'Hidden'}
+            badge={showAnswer ? 'Revealed' : 'Hidden'}
             badgeColor={colors.mint}
             badgeBg={colors.surface}
             style={styles.finalAnswerCard}
           >
             {showAnswer ? (
-              <View style={styles.finalAnswerBox}>
-                <Text style={styles.finalAnswerText}>
-                  {activeProblem?.finalAnswer}
-                </Text>
+              <View style={styles.answerRevealedContent}>
+                <View style={styles.finalAnswerBox}>
+                  <Text style={styles.finalAnswerText}>
+                    {activeProblem?.finalAnswer}
+                  </Text>
+                </View>
+
+                <View style={styles.explanationSummaryBox}>
+                  <Text style={styles.explanationSummaryTitle}>
+                    Complete Explanation
+                  </Text>
+                  {steps.length > 0 ? (
+                    steps.map((step, index) => (
+                      <Text key={index} style={styles.summaryStepText}>
+                        {index + 1}. {step.title}: {step.explanation || step.expression}
+                      </Text>
+                    ))
+                  ) : (
+                    <Text style={styles.summaryStepText}>
+                      Follow the steps above carefully to arrive at {activeProblem?.finalAnswer}.
+                    </Text>
+                  )}
+                </View>
+
+                <View style={styles.trackingRow}>
+                  <View style={styles.trackingPill}>
+                    <Text style={styles.trackingText}>
+                      Hints used here: {revealedHintsCount}
+                    </Text>
+                  </View>
+                  <View style={styles.trackingPill}>
+                    <Text style={styles.trackingText}>
+                      Total hints: {stats.hintsUsed} · Revealed: {stats.answersRevealed}
+                    </Text>
+                  </View>
+                </View>
               </View>
             ) : (
-              <AppButton
-                title="Reveal Final Answer"
-                variant="secondary"
-                size="md"
-                onPress={() => setShowAnswer(true)}
-              />
+              <View style={styles.revealPrompt}>
+                <Text style={styles.revealHintText}>
+                  Try solving with the clues first, or reveal the answer with a full explanation.
+                </Text>
+                <AppButton
+                  title="Reveal Final Answer"
+                  variant="secondary"
+                  size="md"
+                  onPress={handleRevealAnswer}
+                />
+              </View>
             )}
           </AppCard>
 
@@ -393,6 +460,50 @@ const styles = StyleSheet.create({
     fontWeight: fonts.weight.extrabold,
     color: colors.mint,
     textAlign: 'center',
+  },
+  answerRevealedContent: {
+    gap: spacing.sm,
+  },
+  explanationSummaryBox: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  explanationSummaryTitle: {
+    fontSize: fonts.size.sm,
+    fontWeight: fonts.weight.bold,
+    color: colors.textPrimary,
+    marginBottom: 2,
+  },
+  summaryStepText: {
+    ...fonts.presets.body,
+    fontSize: fonts.size.sm,
+    color: colors.textSecondary,
+  },
+  trackingRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  trackingPill: {
+    backgroundColor: colors.surface,
+    paddingVertical: spacing.xxs + 2,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.pill,
+  },
+  trackingText: {
+    fontSize: fonts.size.xs,
+    fontWeight: fonts.weight.semibold,
+    color: colors.textSecondary,
+  },
+  revealPrompt: {
+    gap: spacing.sm,
+  },
+  revealHintText: {
+    ...fonts.presets.body,
+    fontSize: fonts.size.sm,
+    color: colors.textSecondary,
   },
   footerActions: {
     gap: spacing.sm,

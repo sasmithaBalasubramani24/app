@@ -9,6 +9,12 @@ export {
   recognizeMathFromImage,
 } from './ocrService';
 export {
+  getProgressStats,
+  recordAnswerRevealed,
+  recordHintUsed,
+  resetProgressStats,
+} from './progressService';
+export {
   solveMathProblem,
   solveWithAI,
   solveWithMockData,
