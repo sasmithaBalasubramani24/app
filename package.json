@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/sasmithaBalasubramani24/app#readme",
   "dependencies": {
+    "@react-native-async-storage/async-storage": "^3.2.1",
     "@react-navigation/native": "^7.5.5",
     "@react-navigation/native-stack": "^7.22.0",
     "react-native-safe-area-context": "^5.11.1",
