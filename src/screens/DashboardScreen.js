@@ -7,42 +7,95 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AppButton, AppCard, AppHeader } from '../components';
+import { AppCard, AppHeader } from '../components';
 import { colors, fonts, radii, spacing } from '../theme/theme';
 
-const SUBJECTS = [
+const FEATURE_CARDS = [
   {
-    name: 'Algebra',
-    progress: '12 / 16 lessons',
-    symbol: 'x²',
-    theme: colors.subjects.math,
+    key: 'scan',
+    title: 'Scan Problems',
+    subtitle: 'Snap any equation for step-by-step help',
+    badge: 'Camera',
+    icon: '📷',
+    variant: 'tintedPrimary',
+    badgeColor: colors.primary,
+    badgeBg: colors.surface,
+    iconBg: colors.primary,
+    route: 'ScanProblems',
   },
   {
-    name: 'Geometry',
-    progress: '8 / 12 lessons',
-    symbol: '△',
-    theme: colors.subjects.science,
+    key: 'practice',
+    title: 'Practice Maths',
+    subtitle: 'Solve fun quizzes tailored to your level',
+    badge: 'Quiz',
+    icon: '🧩',
+    variant: 'tintedMint',
+    badgeColor: colors.mint,
+    badgeBg: colors.surface,
+    iconBg: colors.mint,
+    route: 'PracticeMaths',
   },
   {
-    name: 'Calculus',
-    progress: '5 / 14 lessons',
-    symbol: '∫',
-    theme: colors.subjects.arts,
+    key: 'history',
+    title: 'Learning History',
+    subtitle: 'Revisit your solved problems and notes',
+    badge: 'Saved',
+    icon: '📚',
+    variant: 'tintedCoral',
+    badgeColor: colors.secondary,
+    badgeBg: colors.surface,
+    iconBg: colors.secondary,
+    route: 'LearningHistory',
   },
   {
-    name: 'Statistics',
-    progress: '9 / 10 lessons',
-    symbol: 'σ',
-    theme: colors.subjects.tech,
+    key: 'progress',
+    title: 'My Progress',
+    subtitle: 'Track streaks, accuracy & topic mastery',
+    badge: 'Stats',
+    icon: '🏆',
+    variant: 'tintedAmber',
+    badgeColor: colors.warning,
+    badgeBg: colors.surface,
+    iconBg: colors.accent,
+    route: 'MyProgress',
   },
 ];
 
+function getTimeGreeting(date = new Date()) {
+  const hour = date.getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function formatTodayDate(date = new Date()) {
+  try {
+    return date.toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  } catch {
+    return date.toDateString();
+  }
+}
+
 /**
- * MathLens Dashboard Screen showing student greeting, daily streak,
- * quick actions, and subject cards.
+ * MathLens Student Dashboard with personalized greeting, current date,
+ * and four colourful feature cards: Scan Problems, Practice Maths,
+ * Learning History, and My Progress.
  */
-export default function DashboardScreen({ navigation, route, onLogout }) {
+export default function DashboardScreen({
+  navigation,
+  route,
+  onLogout,
+  onFeaturePress,
+}) {
   const userName = route?.params?.userName || 'Student';
+  const now = new Date();
+  const greeting = getTimeGreeting(now);
+  const formattedDate = formatTodayDate(now);
 
   const handleLogout = () => {
     if (onLogout) {
@@ -54,6 +107,18 @@ export default function DashboardScreen({ navigation, route, onLogout }) {
       });
     } else if (navigation?.navigate) {
       navigation.navigate('Welcome');
+    }
+  };
+
+  const handleFeaturePress = (feature) => {
+    if (onFeaturePress) {
+      onFeaturePress(feature.key, feature);
+    } else if (navigation?.navigate) {
+      try {
+        navigation.navigate(feature.route);
+      } catch {
+        // Screen not registered yet
+      }
     }
   };
 
@@ -78,67 +143,50 @@ export default function DashboardScreen({ navigation, route, onLogout }) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.greetingSection}>
-          <Text style={styles.greetingTitle}>Hi, {userName}!</Text>
-          <Text style={styles.greetingSubtitle}>
-            Ready to solve something new today?
-          </Text>
-        </View>
-
-        <AppCard
-          variant="tintedAmber"
-          title="Daily Streak"
-          subtitle="Keep solving to maintain your momentum"
-          badge="5 Days"
-          badgeColor={colors.warning}
-          badgeBg={colors.surface}
-          style={styles.streakCard}
-        >
-          <View style={styles.quickActionsRow}>
-            <AppButton
-              title="Snap Problem"
-              variant="primary"
-              size="md"
-              style={styles.quickButton}
-              onPress={() => {}}
-            />
-            <AppButton
-              title="Practice Quiz"
-              variant="secondary"
-              size="md"
-              style={styles.quickButton}
-              onPress={() => {}}
-            />
+        {/* Student Greeting & Date */}
+        <AppCard variant="elevated" style={styles.greetingCard}>
+          <View style={styles.datePill}>
+            <Text style={styles.dateText}>{formattedDate}</Text>
           </View>
+          <Text style={styles.greetingTitle}>
+            {greeting}, {userName}!
+          </Text>
+          <Text style={styles.greetingSubtitle}>
+            Ready to tackle today&apos;s math goals step by step?
+          </Text>
         </AppCard>
 
-        <Text style={styles.sectionTitle}>Your Subjects</Text>
+        {/* Feature Cards */}
+        <Text style={styles.sectionTitle}>Explore</Text>
 
-        <View style={styles.subjectsGrid}>
-          {SUBJECTS.map((subject) => (
+        <View style={styles.featuresList}>
+          {FEATURE_CARDS.map((feature) => (
             <AppCard
-              key={subject.name}
-              variant="base"
-              style={styles.subjectCard}
-              onPress={() => {}}
+              key={feature.key}
+              variant={feature.variant}
+              title={feature.title}
+              subtitle={feature.subtitle}
+              badge={feature.badge}
+              badgeColor={feature.badgeColor}
+              badgeBg={feature.badgeBg}
+              onPress={() => handleFeaturePress(feature)}
+              style={styles.featureCard}
             >
-              <View
-                style={[
-                  styles.subjectIcon,
-                  { backgroundColor: subject.theme.bg },
-                ]}
-              >
-                <Text
+              <View style={styles.featureFooter}>
+                <View
                   style={[
-                    styles.subjectSymbol,
-                    { color: subject.theme.main },
+                    styles.featureIconBox,
+                    { backgroundColor: feature.iconBg },
                   ]}
                 >
-                  {subject.symbol}
+                  <Text style={styles.featureEmoji}>{feature.icon}</Text>
+                </View>
+                <Text
+                  style={[styles.featureAction, { color: feature.badgeColor }]}
+                >
+                  Open →
                 </Text>
               </View>
-              <Text style={styles.subjectName}>{subject.name}</Text>
-              <Text style={styles.subjectProgress}>{subject.progress}</Text>
             </AppCard>
           ))}
         </View>
@@ -167,59 +215,58 @@ const styles = StyleSheet.create({
     fontWeight: fonts.weight.bold,
     color: colors.textInverse,
   },
-  greetingSection: {
-    marginBottom: spacing.md,
+  greetingCard: {
+    marginBottom: spacing.lg,
+  },
+  datePill: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primaryLight,
+    paddingVertical: spacing.xxs + 1,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.pill,
+    marginBottom: spacing.xs,
+  },
+  dateText: {
+    fontSize: fonts.size.xs,
+    fontWeight: fonts.weight.bold,
+    color: colors.primary,
   },
   greetingTitle: {
     ...fonts.presets.h1,
   },
   greetingSubtitle: {
     ...fonts.presets.subtitle,
-    marginTop: 2,
-  },
-  streakCard: {
-    marginBottom: spacing.lg,
-  },
-  quickActionsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  quickButton: {
-    flex: 1,
+    fontSize: fonts.size.sm,
+    marginTop: spacing.xxs,
   },
   sectionTitle: {
     ...fonts.presets.h3,
     marginBottom: spacing.sm,
   },
-  subjectsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+  featuresList: {
+    gap: spacing.md,
   },
-  subjectCard: {
-    width: '48%',
+  featureCard: {
     padding: spacing.md,
   },
-  subjectIcon: {
-    width: 44,
-    height: 44,
+  featureFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.xs,
+  },
+  featureIconBox: {
+    width: 40,
+    height: 40,
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
   },
-  subjectSymbol: {
+  featureEmoji: {
     fontSize: fonts.size.lg,
-    fontWeight: fonts.weight.extrabold,
   },
-  subjectName: {
-    fontSize: fonts.size.md,
+  featureAction: {
+    fontSize: fonts.size.sm,
     fontWeight: fonts.weight.bold,
-    color: colors.textPrimary,
-  },
-  subjectProgress: {
-    ...fonts.presets.caption,
-    marginTop: 2,
   },
 });
