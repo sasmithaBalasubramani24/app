@@ -141,13 +141,13 @@ export default function ScanProblemScreen({
         });
       } else if (navigation?.navigate) {
         try {
-          navigation.navigate('Solution', {
+          navigation.navigate('ProblemCorrection', {
             problem: ocrResult.problem,
             ocrResult,
             capturedImage,
           });
         } catch {
-          // Solution screen not registered yet
+          // ProblemCorrection screen not registered yet
         }
       }
     } catch {

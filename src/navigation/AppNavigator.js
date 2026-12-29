@@ -7,6 +7,7 @@ import { useAuth } from '../context';
 import {
   DashboardScreen,
   LoginScreen,
+  ProblemCorrectionScreen,
   RegisterScreen,
   ScanProblemScreen,
   WelcomeScreen,
@@ -48,6 +49,10 @@ export default function AppNavigator() {
                 )}
               </Stack.Screen>
               <Stack.Screen name="ScanProblems" component={ScanProblemScreen} />
+              <Stack.Screen
+                name="ProblemCorrection"
+                component={ProblemCorrectionScreen}
+              />
             </>
           ) : (
             <>
