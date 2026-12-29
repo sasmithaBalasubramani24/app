@@ -12,7 +12,7 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { AppButton, AppCard, AppHeader, AppLoader } from '../components';
-import { SAMPLE_PROBLEMS } from '../data';
+import { recognizeMathFromImage } from '../services';
 import { colors, fonts, radii, shadows, spacing } from '../theme/theme';
 
 /**
@@ -124,25 +124,35 @@ export default function ScanProblemScreen({
     try {
       if (onRecogniseProblem) {
         await onRecogniseProblem(capturedImage);
-      } else if (onProblemCaptured) {
-        await onProblemCaptured(capturedImage);
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        const fallbackProblem = SAMPLE_PROBLEMS[0];
-        if (navigation?.navigate) {
-          try {
-            navigation.navigate('Solution', {
-              problem: fallbackProblem,
-              capturedImage,
-            });
-          } catch {
-            // Solution screen not registered yet
-          }
+        return;
+      }
+
+      const ocrResult = await recognizeMathFromImage(capturedImage);
+      if (!ocrResult.ok) {
+        setErrorMessage(ocrResult.message);
+        return;
+      }
+
+      if (onProblemCaptured) {
+        await onProblemCaptured({
+          capturedImage,
+          ocrResult,
+          problem: ocrResult.problem,
+        });
+      } else if (navigation?.navigate) {
+        try {
+          navigation.navigate('Solution', {
+            problem: ocrResult.problem,
+            ocrResult,
+            capturedImage,
+          });
+        } catch {
+          // Solution screen not registered yet
         }
       }
-    } catch (err) {
+    } catch {
       setErrorMessage(
-        err?.message || 'Failed to recognise the math problem. Please try again.'
+        'Failed to recognise the math problem. Please try again.'
       );
     } finally {
       setIsRecognising(false);
