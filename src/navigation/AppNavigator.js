@@ -11,6 +11,7 @@ import {
   RegisterScreen,
   ScanProblemScreen,
   SolutionScreen,
+  WeaknessReportScreen,
   WelcomeScreen,
 } from '../screens';
 
@@ -55,6 +56,10 @@ export default function AppNavigator() {
                 component={ProblemCorrectionScreen}
               />
               <Stack.Screen name="Solution" component={SolutionScreen} />
+              <Stack.Screen
+                name="MyProgress"
+                component={WeaknessReportScreen}
+              />
             </>
           ) : (
             <>
