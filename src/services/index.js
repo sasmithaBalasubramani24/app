@@ -9,6 +9,10 @@ export {
   recognizeMathFromImage,
 } from './ocrService';
 export {
+  getSimilarPracticeQuestions,
+  submitPracticeAnswer,
+} from './practiceService';
+export {
   getProgressStats,
   recordAnswerRevealed,
   recordHintUsed,
