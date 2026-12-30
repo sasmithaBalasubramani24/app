@@ -1,5 +1,12 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Platform,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { colors, fonts, radii, shadows, spacing } from '../theme/theme';
 
 /**
@@ -26,6 +33,10 @@ export default function AppHeader({
         style,
       ]}
     >
+      <StatusBar
+        barStyle={isPrimary ? 'light-content' : 'dark-content'}
+        backgroundColor={isPrimary ? colors.primary : colors.surface}
+      />
       <View style={styles.sideSlot}>
         {leftAction ? (
           leftAction
@@ -76,7 +87,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
+    paddingTop:
+      Platform.OS === 'android'
+        ? (StatusBar.currentHeight || 0) + spacing.sm
+        : spacing.sm + 2,
+    paddingBottom: spacing.sm + 2,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,

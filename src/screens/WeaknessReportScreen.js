@@ -6,11 +6,16 @@ import {
   Text,
   View,
 } from 'react-native';
-import { AppButton, AppCard, AppHeader } from '../components';
+import {
+  AppCard,
+  AppHeader,
+  EmptyState,
+  FadeInView,
+} from '../components';
 import { useProgress } from '../context';
 import { DIFFICULTY_LEVELS } from '../data';
 import { getSimilarPracticeQuestions } from '../services';
-import { colors, fonts, radii, spacing } from '../theme/theme';
+import { colors, fonts, layout, radii, spacing } from '../theme/theme';
 
 const WEAK_TOPIC_THRESHOLD = 70;
 
@@ -145,20 +150,15 @@ export default function WeaknessReportScreen({
         </AppCard>
 
         {topicStats.length === 0 ? (
-          <AppCard
-            variant="tintedPrimary"
-            title="No Practice Data Yet"
-            subtitle="Complete a few practice questions or scan a problem to see your topic-wise accuracy chart and personalised tips."
-            badge="Get Started"
-          >
-            <AppButton
-              title="Scan a Problem"
-              variant="primary"
-              size="md"
-              onPress={() => navigation?.navigate?.('ScanProblems')}
-              style={styles.emptyAction}
+          <FadeInView delay={100}>
+            <EmptyState
+              icon="📊"
+              title="No Practice Data Yet"
+              message="Complete a few practice questions or scan a problem to see your topic-wise accuracy chart and personalised tips."
+              actionTitle="Scan a Problem"
+              onActionPress={() => navigation?.navigate?.('ScanProblems')}
             />
-          </AppCard>
+          </FadeInView>
         ) : (
           <>
             {/* Topic-Wise Accuracy Bar Chart */}
@@ -269,6 +269,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.md,
+    ...layout.centeredContent,
   },
   statsRow: {
     flexDirection: 'row',

@@ -4,6 +4,22 @@
  * compatible with React Native / Expo and JS-based styling.
  */
 
+import { Dimensions, Platform } from 'react-native';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+export const layout = {
+  screenWidth: SCREEN_WIDTH,
+  isSmallDevice: SCREEN_WIDTH < 360,
+  isTablet: SCREEN_WIDTH >= 768,
+  maxContentWidth: 640,
+  centeredContent: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+  },
+};
+
 export const colors = {
   // Brand & Core Palette
   primary: '#5B5FEF',       // Vibrant Indigo
@@ -62,10 +78,10 @@ export const colors = {
 
 export const fonts = {
   family: {
-    regular: 'System',
-    medium: 'System',
-    bold: 'System',
-    mono: 'monospace',
+    regular: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
+    medium: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
+    bold: Platform.select({ ios: 'System', android: 'Roboto', default: 'System' }),
+    mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
   },
   size: {
     xs: 12,
@@ -456,6 +472,7 @@ export const commonStyles = {
 const theme = {
   colors,
   fonts,
+  layout,
   spacing,
   radii,
   shadows,

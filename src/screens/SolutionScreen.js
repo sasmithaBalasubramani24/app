@@ -7,7 +7,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import { AppButton, AppCard, AppHeader, AppLoader } from '../components';
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppLoader,
+  FadeInView,
+} from '../components';
 import { useAuth } from '../context';
 import { DIFFICULTY_LEVELS, SAMPLE_PROBLEMS } from '../data';
 import {
@@ -20,7 +26,7 @@ import {
   saveSolvedProblem,
   solveMathProblem,
 } from '../services';
-import { colors, fonts, radii, spacing } from '../theme/theme';
+import { colors, fonts, layout, radii, spacing } from '../theme/theme';
 
 function getDifficultyBadgeColors(difficulty) {
   if (difficulty === DIFFICULTY_LEVELS.HARD) {
@@ -225,26 +231,28 @@ export default function SolutionScreen({ navigation, route }) {
             {steps.map((step, index) => {
               const stepNum = step.stepNumber || index + 1;
               return (
-                <AppCard key={stepNum} variant="base" style={styles.stepCard}>
-                  <View style={styles.stepHeader}>
-                    <View style={styles.stepBadge}>
-                      <Text style={styles.stepBadgeText}>{stepNum}</Text>
+                <FadeInView key={stepNum} delay={index * 60}>
+                  <AppCard variant="base" style={styles.stepCard}>
+                    <View style={styles.stepHeader}>
+                      <View style={styles.stepBadge}>
+                        <Text style={styles.stepBadgeText}>{stepNum}</Text>
+                      </View>
+                      <Text style={styles.stepTitle}>{step.title}</Text>
                     </View>
-                    <Text style={styles.stepTitle}>{step.title}</Text>
-                  </View>
 
-                  {step.expression ? (
-                    <View style={styles.formulaBox}>
-                      <Text style={styles.formulaText}>{step.expression}</Text>
-                    </View>
-                  ) : null}
+                    {step.expression ? (
+                      <View style={styles.formulaBox}>
+                        <Text style={styles.formulaText}>{step.expression}</Text>
+                      </View>
+                    ) : null}
 
-                  {step.explanation ? (
-                    <Text style={styles.explanationText}>
-                      {step.explanation}
-                    </Text>
-                  ) : null}
-                </AppCard>
+                    {step.explanation ? (
+                      <Text style={styles.explanationText}>
+                        {step.explanation}
+                      </Text>
+                    ) : null}
+                  </AppCard>
+                </FadeInView>
               );
             })}
           </View>
@@ -349,6 +357,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.md,
+    ...layout.centeredContent,
   },
   questionCard: {
     padding: spacing.lg,
@@ -438,7 +447,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   formulaText: {
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontFamily: fonts.family.mono,
     fontSize: fonts.size.md,
     fontWeight: fonts.weight.bold,
     color: colors.textPrimary,

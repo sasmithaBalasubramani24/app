@@ -7,10 +7,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AppButton, AppCard, AppHeader, AppLoader } from '../components';
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppLoader,
+  EmptyState,
+  FadeInView,
+} from '../components';
 import { useAuth } from '../context';
 import { getUserHistory, toggleBookmarkProblem } from '../services';
-import { colors, fonts, radii, spacing } from '../theme/theme';
+import { colors, fonts, layout, radii, spacing } from '../theme/theme';
 
 function formatSolvedDate(isoString) {
   if (!isoString) return 'Recently';
@@ -36,13 +43,17 @@ export default function HistoryScreen({ navigation }) {
 
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
 
   const loadHistory = useCallback(async () => {
+    setErrorMessage('');
     setIsLoading(true);
     try {
       const items = await getUserHistory(userId);
       setHistory(items);
+    } catch {
+      setErrorMessage('Could not load your learning history. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -125,78 +136,85 @@ export default function HistoryScreen({ navigation }) {
         <View style={styles.centerBox}>
           <AppLoader variant="card" message="Loading your history..." />
         </View>
+      ) : errorMessage ? (
+        <View style={styles.centerBox}>
+          <EmptyState
+            icon="⚠️"
+            variant="tintedCoral"
+            title="Unable to Load History"
+            message={errorMessage}
+            actionTitle="Try Again"
+            onActionPress={loadHistory}
+          />
+        </View>
       ) : visibleItems.length === 0 ? (
         <View style={styles.centerBox}>
-          <AppCard
-            variant="tintedPrimary"
+          <EmptyState
+            icon={showBookmarksOnly ? '⭐' : '📚'}
             title={
               showBookmarksOnly
                 ? 'No Bookmarks Yet'
                 : 'No Solved Problems Yet'
             }
-            subtitle={
+            message={
               showBookmarksOnly
                 ? 'Tap the star on any solved problem to bookmark it for quick review.'
                 : 'Scan and solve a math problem to save its steps and answer here.'
             }
-            badge="Empty"
-          >
-            {!showBookmarksOnly ? (
-              <AppButton
-                title="Scan a Problem"
-                variant="primary"
-                size="md"
-                onPress={() => navigation?.navigate?.('ScanProblems')}
-                style={styles.emptyButton}
-              />
-            ) : null}
-          </AppCard>
+            actionTitle={!showBookmarksOnly ? 'Scan a Problem' : undefined}
+            onActionPress={
+              !showBookmarksOnly
+                ? () => navigation?.navigate?.('ScanProblems')
+                : undefined
+            }
+          />
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {visibleItems.map((item) => (
-            <AppCard
-              key={item.id}
-              variant="base"
-              title={item.question}
-              subtitle={`${item.topic} · ${formatSolvedDate(item.solvedAt)}`}
-              badge={item.difficulty || 'Easy'}
-              onPress={() => handleOpenSolution(item)}
-              style={styles.historyCard}
-            >
-              {item.finalAnswer ? (
-                <View style={styles.answerPill}>
-                  <Text style={styles.answerText}>
-                    Answer: {item.finalAnswer}
-                  </Text>
-                </View>
-              ) : null}
+          {visibleItems.map((item, index) => (
+            <FadeInView key={item.id} delay={index * 50}>
+              <AppCard
+                variant="base"
+                title={item.question}
+                subtitle={`${item.topic} · ${formatSolvedDate(item.solvedAt)}`}
+                badge={item.difficulty || 'Easy'}
+                onPress={() => handleOpenSolution(item)}
+                style={styles.historyCard}
+              >
+                {item.finalAnswer ? (
+                  <View style={styles.answerPill}>
+                    <Text style={styles.answerText}>
+                      Answer: {item.finalAnswer}
+                    </Text>
+                  </View>
+                ) : null}
 
-              <View style={styles.cardFooter}>
-                <TouchableOpacity
-                  onPress={() => handleToggleBookmark(item.id)}
-                  style={[
-                    styles.bookmarkButton,
-                    item.bookmarked && styles.bookmarkButtonActive,
-                  ]}
-                  accessibilityRole="button"
-                >
-                  <Text
+                <View style={styles.cardFooter}>
+                  <TouchableOpacity
+                    onPress={() => handleToggleBookmark(item.id)}
                     style={[
-                      styles.bookmarkText,
-                      item.bookmarked && styles.bookmarkTextActive,
+                      styles.bookmarkButton,
+                      item.bookmarked && styles.bookmarkButtonActive,
                     ]}
+                    accessibilityRole="button"
                   >
-                    {item.bookmarked ? '★ Bookmarked' : '☆ Bookmark'}
-                  </Text>
-                </TouchableOpacity>
+                    <Text
+                      style={[
+                        styles.bookmarkText,
+                        item.bookmarked && styles.bookmarkTextActive,
+                      ]}
+                    >
+                      {item.bookmarked ? '★ Bookmarked' : '☆ Bookmark'}
+                    </Text>
+                  </TouchableOpacity>
 
-                <Text style={styles.openLink}>View Steps →</Text>
-              </View>
-            </AppCard>
+                  <Text style={styles.openLink}>View Steps →</Text>
+                </View>
+              </AppCard>
+            </FadeInView>
           ))}
         </ScrollView>
       )}
@@ -248,6 +266,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.md,
+    ...layout.centeredContent,
   },
   historyCard: {
     padding: spacing.md,

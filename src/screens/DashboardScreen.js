@@ -7,8 +7,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AppCard, AppHeader } from '../components';
-import { colors, fonts, radii, spacing } from '../theme/theme';
+import { AppCard, AppHeader, FadeInView } from '../components';
+import { colors, fonts, layout, radii, spacing } from '../theme/theme';
 
 const FEATURE_CARDS = [
   {
@@ -144,50 +144,53 @@ export default function DashboardScreen({
         showsVerticalScrollIndicator={false}
       >
         {/* Student Greeting & Date */}
-        <AppCard variant="elevated" style={styles.greetingCard}>
-          <View style={styles.datePill}>
-            <Text style={styles.dateText}>{formattedDate}</Text>
-          </View>
-          <Text style={styles.greetingTitle}>
-            {greeting}, {userName}!
-          </Text>
-          <Text style={styles.greetingSubtitle}>
-            Ready to tackle today&apos;s math goals step by step?
-          </Text>
-        </AppCard>
+        <FadeInView delay={30}>
+          <AppCard variant="elevated" style={styles.greetingCard}>
+            <View style={styles.datePill}>
+              <Text style={styles.dateText}>{formattedDate}</Text>
+            </View>
+            <Text style={styles.greetingTitle}>
+              {greeting}, {userName}!
+            </Text>
+            <Text style={styles.greetingSubtitle}>
+              Ready to tackle today&apos;s math goals step by step?
+            </Text>
+          </AppCard>
+        </FadeInView>
 
         {/* Feature Cards */}
         <Text style={styles.sectionTitle}>Explore</Text>
 
         <View style={styles.featuresList}>
-          {FEATURE_CARDS.map((feature) => (
-            <AppCard
-              key={feature.key}
-              variant={feature.variant}
-              title={feature.title}
-              subtitle={feature.subtitle}
-              badge={feature.badge}
-              badgeColor={feature.badgeColor}
-              badgeBg={feature.badgeBg}
-              onPress={() => handleFeaturePress(feature)}
-              style={styles.featureCard}
-            >
-              <View style={styles.featureFooter}>
-                <View
-                  style={[
-                    styles.featureIconBox,
-                    { backgroundColor: feature.iconBg },
-                  ]}
-                >
-                  <Text style={styles.featureEmoji}>{feature.icon}</Text>
+          {FEATURE_CARDS.map((feature, index) => (
+            <FadeInView key={feature.key} delay={80 + index * 60}>
+              <AppCard
+                variant={feature.variant}
+                title={feature.title}
+                subtitle={feature.subtitle}
+                badge={feature.badge}
+                badgeColor={feature.badgeColor}
+                badgeBg={feature.badgeBg}
+                onPress={() => handleFeaturePress(feature)}
+                style={styles.featureCard}
+              >
+                <View style={styles.featureFooter}>
+                  <View
+                    style={[
+                      styles.featureIconBox,
+                      { backgroundColor: feature.iconBg },
+                    ]}
+                  >
+                    <Text style={styles.featureEmoji}>{feature.icon}</Text>
+                  </View>
+                  <Text
+                    style={[styles.featureAction, { color: feature.badgeColor }]}
+                  >
+                    Open →
+                  </Text>
                 </View>
-                <Text
-                  style={[styles.featureAction, { color: feature.badgeColor }]}
-                >
-                  Open →
-                </Text>
-              </View>
-            </AppCard>
+              </AppCard>
+            </FadeInView>
           ))}
         </View>
       </ScrollView>
@@ -203,6 +206,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: spacing.lg,
     paddingBottom: spacing.xl,
+    ...layout.centeredContent,
   },
   logoutPill: {
     paddingVertical: spacing.xxs + 2,

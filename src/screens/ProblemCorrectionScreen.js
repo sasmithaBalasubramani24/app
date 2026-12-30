@@ -13,7 +13,7 @@ import {
 import { AppButton, AppCard, AppHeader, AppInput } from '../components';
 import { createProblem } from '../data';
 import { analyzeMathFeatures } from '../services';
-import { colors, fonts, radii, spacing } from '../theme/theme';
+import { colors, fonts, layout, radii, spacing } from '../theme/theme';
 
 const QUICK_SYMBOLS = ['+', '-', '×', '÷', '=', '(', ')', '/', '^', '√', 'x', 'y'];
 
@@ -219,6 +219,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.md,
+    ...layout.centeredContent,
   },
   imageCard: {
     padding: spacing.md,
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   expressionInput: {
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontFamily: fonts.family.mono,
     fontSize: fonts.size.lg,
     fontWeight: fonts.weight.semibold,
     minHeight: 76,

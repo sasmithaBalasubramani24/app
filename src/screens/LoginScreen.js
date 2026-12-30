@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { AppButton, AppCard, AppHeader, AppInput } from '../components';
-import { colors, fonts, radii, spacing } from '../theme/theme';
+import { colors, fonts, layout, radii, spacing } from '../theme/theme';
 import { validateLoginForm } from '../utils/validation';
 
 /**
@@ -179,6 +179,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: spacing.xl,
     justifyContent: 'center',
+    ...layout.centeredContent,
   },
   introBanner: {
     alignItems: 'center',

@@ -1,7 +1,7 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { AppButton, AppCard } from '../components';
-import { colors, fonts, radii, shadows, spacing } from '../theme/theme';
+import { AppButton, AppCard, FadeInView } from '../components';
+import { colors, fonts, layout, radii, shadows, spacing } from '../theme/theme';
 
 const HIGHLIGHTS = [
   {
@@ -75,7 +75,7 @@ export default function WelcomeScreen({
         </View>
 
         {/* Brand Logo & Tagline */}
-        <View style={styles.heroSection}>
+        <FadeInView delay={40} style={styles.heroSection}>
           <View style={styles.logoOuter}>
             <View style={styles.logoInner}>
               <Text style={styles.logoGlyph}>√π</Text>
@@ -95,10 +95,10 @@ export default function WelcomeScreen({
             Your colourful study companion for algebra, geometry, calculus, and
             everyday homework.
           </Text>
-        </View>
+        </FadeInView>
 
         {/* Feature Highlights */}
-        <View style={styles.highlightsContainer}>
+        <FadeInView delay={140} style={styles.highlightsContainer}>
           {HIGHLIGHTS.map((item) => (
             <AppCard
               key={item.title}
@@ -121,7 +121,7 @@ export default function WelcomeScreen({
               </View>
             </AppCard>
           ))}
-        </View>
+        </FadeInView>
 
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>
@@ -156,6 +156,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.xl,
+    ...layout.centeredContent,
   },
   decorRow: {
     flexDirection: 'row',
