@@ -1,4 +1,5 @@
 export { default as DashboardScreen } from './DashboardScreen';
+export { default as HistoryScreen } from './HistoryScreen';
 export { default as LoginScreen } from './LoginScreen';
 export { default as ProblemCorrectionScreen } from './ProblemCorrectionScreen';
 export { default as RegisterScreen } from './RegisterScreen';

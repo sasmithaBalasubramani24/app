@@ -6,6 +6,7 @@ import { AppLoader } from '../components';
 import { useAuth } from '../context';
 import {
   DashboardScreen,
+  HistoryScreen,
   LoginScreen,
   ProblemCorrectionScreen,
   RegisterScreen,
@@ -59,6 +60,10 @@ export default function AppNavigator() {
               <Stack.Screen
                 name="MyProgress"
                 component={WeaknessReportScreen}
+              />
+              <Stack.Screen
+                name="LearningHistory"
+                component={HistoryScreen}
               />
             </>
           ) : (

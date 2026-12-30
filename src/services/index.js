@@ -4,6 +4,12 @@ export {
   revealNextHint,
 } from './hintService';
 export {
+  clearUserHistory,
+  getUserHistory,
+  saveSolvedProblem,
+  toggleBookmarkProblem,
+} from './historyService';
+export {
   analyzeMathFeatures,
   normalizeMathExpression,
   recognizeMathFromImage,

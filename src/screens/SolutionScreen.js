@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { AppButton, AppCard, AppHeader, AppLoader } from '../components';
+import { useAuth } from '../context';
 import { DIFFICULTY_LEVELS, SAMPLE_PROBLEMS } from '../data';
 import {
   getHintProgressLabel,
@@ -16,6 +17,7 @@ import {
   recordAnswerRevealed,
   recordHintUsed,
   revealNextHint,
+  saveSolvedProblem,
   solveMathProblem,
 } from '../services';
 import { colors, fonts, radii, spacing } from '../theme/theme';
@@ -36,6 +38,7 @@ function getDifficultyBadgeColors(difficulty) {
  * with formulas and simple explanations, and a highlighted final answer.
  */
 export default function SolutionScreen({ navigation, route }) {
+  const { user } = useAuth();
   const initialProblem = route?.params?.problem || SAMPLE_PROBLEMS[0];
   const correctedExpression = route?.params?.correctedExpression || '';
 
@@ -122,6 +125,7 @@ export default function SolutionScreen({ navigation, route }) {
         revealedHintsCount
       );
       setStats(updated);
+      await saveSolvedProblem(user?.id || 'guest', activeProblem);
     } catch {
       // Non-blocking stats update
     }
